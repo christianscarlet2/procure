@@ -1,6 +1,6 @@
 # Incident review: PO list latency in the staging load test
 
-**Type:** worked scenario for the Operations phase (Procure has not been deployed). **Phase:** Operations, bolt B11. **Decision:** [ADR-014](../../decisions/ADR-014-make-the-incident-s-cause-impossible-to-reintroduce.md).
+**Type:** worked scenario for the Operations phase (the AWS design has not been applied; only a single-server public demo runs). **Phase:** Operations, bolt B11. **Decision:** [ADR-014](../../decisions/ADR-014-make-the-incident-s-cause-impossible-to-reintroduce.md).
 
 ## Timeline
 

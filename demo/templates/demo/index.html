@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procure · live demo</title>
+<meta name="description" content="A Django and PostgreSQL procurement backend, running live. Sign in as a requester, manager or finance and drive the real API.">
+<style>
+:root{--ink:#141210;--ink2:#1d1a17;--paper:#ece8e1;--card:#fff;--rule:#d8d1c7;--dim:#6f6860;--accent:#d2472f;--ok:#2f7a4f;--warn:#b7791f;--mono:ui-monospace,"Cascadia Mono","JetBrains Mono",Menlo,Consolas,monospace;--sans:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans)}
+a{color:inherit}
+header.top{background:var(--ink);color:#ece6dc}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+.bar{display:flex;align-items:center;gap:18px;min-height:56px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.06em;color:var(--accent)}
+.bar .sp{flex:1}
+.bar a,.bar button{color:#cfc7bc;font-size:13px;text-decoration:none;background:none;border:0;cursor:pointer;padding:0;font-family:inherit}
+.bar a:hover,.bar button:hover{color:#fff}
+.who{font-size:13px;color:#cfc7bc}.who b{color:#fff}
+.pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:99px;border:1px solid currentColor}
+.hero{background:var(--ink);color:#ece6dc;padding:56px 0 64px}
+.hero h1{font-size:clamp(34px,5vw,60px);line-height:1.02;margin:0 0 18px;letter-spacing:-.02em;max-width:900px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{max-width:720px;color:#bdb5aa;font-size:17px;margin:0 0 10px}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:34px}
+.person{background:var(--ink2);border:1px solid #39332d;border-radius:10px;padding:18px;color:#ece6dc;text-align:left;cursor:pointer;font:inherit;transition:border-color .15s,transform .15s}
+.person:hover,.person:focus-visible{border-color:var(--accent);transform:translateY(-2px);outline:none}
+.person .n{font-size:20px;font-weight:700}.person .r{font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.person .b{font-size:13px;color:#a9a196;margin-top:8px}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:34px;font-size:13px;color:#a9a196}
+.facts b{color:#ece6dc}
+main{padding:26px 0 60px}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:18px 20px;margin-bottom:20px}
+.card h2{font-size:17px;margin:0 0 4px}
+.card .sub{color:var(--dim);font-size:13px;margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--rule)}
+td{padding:9px 8px;border-bottom:1px solid #eee8df;vertical-align:middle}
+td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:13px}
+.st{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.st.draft{background:#eee9e1;color:#5d564e}.st.submitted{background:#fdf1dc;color:#8a5a12}.st.approved{background:#e2f1e7;color:#22603c}
+.st.rejected{background:#fbe3de;color:#9b2f1d}.st.sent,.st.received,.st.closed{background:#e3ecf7;color:#2c4f7c}.st.cancelled{background:#eee;color:#777}
+.acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+button.b{font:600 13px var(--sans);border-radius:6px;padding:6px 12px;cursor:pointer;border:1px solid var(--ink);background:#fff;color:var(--ink)}
+button.b:hover{background:var(--ink);color:#fff}
+button.b.p{background:var(--accent);border-color:var(--accent);color:#fff}button.b.p:hover{filter:brightness(.92)}
+button.b:disabled{opacity:.45;cursor:not-allowed}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.form label{font-size:12px;color:var(--dim);font-weight:600;display:block;margin-bottom:3px}
+select,input{width:100%;font:14px var(--sans);padding:7px 9px;border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink)}
+.lines{grid-column:1/-1}
+.line{display:grid;grid-template-columns:1fr 70px 90px 28px;gap:8px;align-items:center;font-size:13px;padding:5px 0;border-bottom:1px dashed #e7e0d6}
+.line .x{background:none;border:0;cursor:pointer;color:var(--dim);font-size:16px}
+.addrow{display:grid;grid-template-columns:1fr 80px auto;gap:8px;margin-top:8px}
+.total{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.total b{font-family:var(--mono)}
+.bud{margin-bottom:12px}.bud .h{display:flex;justify-content:space-between;font-size:13px}.bud .h span{font-family:var(--mono);color:var(--dim)}
+.track{height:10px;background:#efe9e0;border-radius:99px;overflow:hidden;margin-top:5px}.track i{display:block;height:100%;background:var(--ink);border-radius:99px;transition:width .5s}
+.track i.hot{background:var(--accent)}
+.switch{display:flex;align-items:center;gap:12px;padding:12px;border-radius:8px;background:#f6f2ec;margin-bottom:12px}
+.switch .dot{width:12px;height:12px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px #2f7a4f22;flex:none}
+.switch.down .dot{background:var(--accent);box-shadow:0 0 0 4px #d2472f22;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.switch .t{flex:1;font-size:13px}.switch .t b{display:block;font-size:14px}
+.ev{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;padding:8px 0;border-bottom:1px solid #eee8df;font-size:13px;align-items:center}
+.ev code,.mono{font-family:var(--mono);font-size:12px}
+.ev .e{grid-column:1/-1;color:var(--accent);font-size:12px}
+.es.sent{color:var(--ok)}.es.retrying,.es.pending{color:var(--warn)}.es.parked{color:var(--accent)}
+.log{font-family:var(--mono);font-size:12px;max-height:340px;overflow:auto}
+.log details{border-bottom:1px solid #eee8df;padding:6px 0}
+.log summary{cursor:pointer;display:flex;gap:8px;list-style:none}
+.log summary::-webkit-details-marker{display:none}
+.log .c2{color:var(--ok)}.log .c4{color:var(--accent)}.log .c5{color:#8b1d0d}
+.log pre{white-space:pre-wrap;word-break:break-word;background:#f6f2ec;padding:8px;border-radius:6px;margin:6px 0 0;max-height:220px;overflow:auto}
+.au{font-size:13px;padding:6px 0;border-bottom:1px solid #eee8df}.au .w{color:var(--dim);font-size:12px}
+.note{font-size:13px;color:var(--dim)}
+.tip{background:#fff8ec;border:1px solid #f0dcb5;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:14px}
+.toast{position:fixed;right:20px;bottom:20px;max-width:440px;background:var(--ink);color:#ece6dc;padding:14px 16px;border-radius:10px;font-size:14px;box-shadow:0 10px 30px #0004;transform:translateY(140%);transition:transform .25s;z-index:9}
+.toast.on{transform:none}.toast b{color:var(--accent)}.toast.ok b{color:#7fd39f}
+.empty{color:var(--dim);font-size:14px;padding:14px 0}
+footer{color:var(--dim);font-size:12px;padding:20px 0 40px;border-top:1px solid var(--rule)}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <span class="brand">PROCURE</span><span style="color:#8d857b;font-size:13px">live demo</span>
+  <span class="sp"></span>
+  <a href="/api/v1/purchase-orders/">REST API</a>
+  <a href="/graphql/">GraphQL</a>
+  <a href="https://github.com/christianscarlet2/procure">Code on GitHub</a>
+  {% if me %}
+  <span class="who">Signed in as <b>{{ me.first_name }}</b> · {{ me.role }}</span>
+  <form method="post" action="/demo/logout/" style="margin:0">{% csrf_token %}<button>Switch person</button></form>
+  {% endif %}
+</div></header>
+
+{% if not me %}
+<section class="hero"><div class="wrap">
+  <h1>A procurement backend, <em>running</em>. Pick a person and try to break the rules.</h1>
+  <p>Procure is a Django 5, PostgreSQL 16, Celery and Redis service: departments raise purchase orders, managers approve them against a budget, and approved orders sync to an accounting system through a transactional outbox. Every button below calls the real REST API.</p>
+  <p>Try approving your own order, approving another department's, going over budget, or taking the accounting system down mid-approval. The server enforces each rule, and the panels show what it did.</p>
+  <div class="people">
+    {% for username, p in people.items %}
+    <form method="post" action="/demo/login/" style="margin:0">{% csrf_token %}
+      <input type="hidden" name="who" value="{{ username }}">
+      <button class="person" type="submit" aria-label="Sign in as {{ p.first_name }}, {{ p.role }}">
+        <div class="r">{{ p.role }}{% if p.dept %} · {{ p.dept }}{% endif %}</div>
+        <div class="n">{{ p.first_name }}</div>
+        <div class="b">{{ p.blurb }}</div>
+      </button>
+    </form>
+    {% endfor %}
+  </div>
+  <div class="facts">
+    <span><b>Demo data</b> resets every 3 hours</span>
+    <span><b>Accounting</b> is a simulated system you control</span>
+    <span><b>Sign-in</b> is a role picker here; the real app uses company SSO</span>
+  </div>
+</div></section>
+{% else %}
+<main id="console"><div class="wrap">
+  <div class="tip" id="tip"></div>
+  <div class="grid">
+    <div>
+      <section class="card" aria-labelledby="h-orders">
+        <h2 id="h-orders">Purchase orders</h2>
+        <p class="sub" id="scope"></p>
+        <div style="overflow-x:auto"><table>
+          <thead><tr><th>#</th><th>Vendor</th><th>Dept</th><th>By</th><th style="text-align:right">Total</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
+          <tbody id="orders"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+        </table></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-new">
+        <h2 id="h-new">New purchase order</h2>
+        <p class="sub">Creates a draft with <span class="mono">POST /api/v1/purchase-orders/</span>. Submit it from the list.</p>
+        <div class="form">
+          <div><label for="f-dept">Department</label><select id="f-dept"></select></div>
+          <div><label for="f-vendor">Vendor</label><select id="f-vendor"></select></div>
+          <div class="lines">
+            <label>Lines</label>
+            <div id="lines"></div>
+            <div class="addrow">
+              <select id="f-item" aria-label="Catalog item"></select>
+              <input id="f-qty" type="number" min="1" value="1" aria-label="Quantity">
+              <button class="b" id="add">Add line</button>
+            </div>
+          </div>
+          <div class="total"><span>Total <b id="f-total">$0.00</b></span><button class="b p" id="create">Create draft</button></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-log">
+        <h2 id="h-log">API calls from this page</h2>
+        <p class="sub">The exact requests the buttons sent, and what the server answered. Select one to see the body.</p>
+        <div class="log" id="log"><div class="empty">Nothing yet.</div></div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card" aria-labelledby="h-budget">
+        <h2 id="h-budget">Budgets this quarter</h2>
+        <p class="sub">Approval locks the budget row and commits the total in the same transaction.</p>
+        <div id="budgets"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-sync">
+        <h2 id="h-sync">Accounting sync (transactional outbox)</h2>
+        <p class="sub">Approving writes an outbox row in the same transaction. A Celery worker relays it every 10 seconds with an idempotency key, and backs off when accounting fails.</p>
+        <div class="switch" id="switch">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="t" id="switch-t"></span>
+          <button class="b" id="toggle"></button>
+        </div>
+        <div id="outbox"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-audit">
+        <h2 id="h-audit">Audit log</h2>
+        <p class="sub">Append-only: every state change, who made it, before and after.</p>
+        <div id="audit"></div>
+      </section>
+    </div>
+  </div>
+</div></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+{% endif %}
+
+<footer><div class="wrap">
+  Procure is a demonstration project built with the AI-Driven Development Lifecycle: the AI wrote the code, and every architecture decision was made and recorded by a person
+  (<a href="https://github.com/christianscarlet2/procure/tree/main/docs/aidlc/decisions">decision records</a>).
+  Company, people and vendors here are fictional. Data resets every 3 hours.
+</div></footer>
+
+{% if me %}
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const csrf = () => (document.cookie.match(/(?:^|; )csrftoken=([^;]+)/) || [])[1] || "";
+const money = v => "$" + Number(v).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null) n.append(k.nodeType ? k : String(k));
+  return n;
+};
+const ago = iso => { const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
+  return s < 60 ? Math.round(s) + "s ago" : s < 3600 ? Math.round(s / 60) + "m ago" : Math.round(s / 3600) + "h ago"; };
+
+let S = null, orders = [], lines = [];
+const calls = [];
+
+function toast(html, ok) {
+  const t = $("#toast"); t.className = "toast on" + (ok ? " ok" : ""); t.replaceChildren(...html);
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "toast", 6000);
+}
+
+async function api(method, path, body, headers = {}) {
+  const t0 = performance.now();
+  const opts = {method, credentials: "same-origin", headers: {"Accept": "application/json", ...headers}};
+  if (method !== "GET") opts.headers["X-CSRFToken"] = csrf();
+  if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+  const r = await fetch(path, opts);
+  let data = null; try { data = await r.json(); } catch (e) { data = null; }
+  if (method !== "GET") {
+    calls.unshift({method, path, status: r.status, ms: Math.round(performance.now() - t0), req: body, headers, data});
+    calls.length = Math.min(calls.length, 20); drawLog();
+  }
+  return {ok: r.ok, status: r.status, data};
+}
+
+function drawLog() {
+  const box = $("#log"); box.replaceChildren();
+  for (const c of calls) {
+    const cls = "c" + String(c.status)[0];
+    const extra = c.headers["Idempotency-Key"] ? "Idempotency-Key: " + c.headers["Idempotency-Key"] + "\n" : "";
+    box.append(el("details", {},
+      el("summary", {}, el("b", {class: cls}, c.status), el("span", {}, c.method + " " + c.path), el("span", {style: "margin-left:auto;color:#999"}, c.ms + " ms")),
+      el("pre", {}, (extra ? extra + "\n" : "") + (c.req ? "→ " + JSON.stringify(c.req, null, 1) + "\n\n" : "") + "← " + JSON.stringify(c.data, null, 1))));
+  }
+}
+
+const explain = {
+  not_allowed: d => d.detail,
+  over_budget: d => "Over budget: only " + money(d.remaining) + " left this quarter. Finance can approve over budget.",
+  invalid_transition: d => "Not allowed from status “" + d.from + "” (HTTP 409). Someone may have got there first.",
+  not_found: () => "Not found: you can't see this order (row-level access returns 404, not 403).",
+  no_budget: d => "This department has no budget for " + d.period + ".",
+  empty_order: () => "An order needs at least one line.",
+};
+function report(res, okMsg) {
+  if (res.ok) { toast([el("b", {}, res.status + " "), okMsg], true); return; }
+  const d = res.data || {};
+  const msg = (explain[d.error] || (() => d.detail || JSON.stringify(d)))(d);
+  toast([el("b", {}, "HTTP " + res.status + " "), msg]);
+}
+
+async function act(po, action) {
+  let body;
+  if (action === "reject") {
+    const reason = prompt("Reason for rejecting PO " + po.id + "?", "Not this quarter.");
+    if (reason === null) return;
+    body = {reason};
+  }
+  const res = await api("POST", `/api/v1/purchase-orders/${po.id}/${action}/`, body, {"Idempotency-Key": crypto.randomUUID()});
+  report(res, `PO ${po.id} ${action === "submit" ? "submitted" : action === "approve" ? "approved" : "rejected"}.`);
+  refresh();
+}
+
+function drawOrders() {
+  const tb = $("#orders"); tb.replaceChildren();
+  if (!orders.length) { tb.append(el("tr", {}, el("td", {colspan: 7, class: "empty"}, "No orders visible to you."))); return; }
+  for (const po of orders) {
+    const name = S.users[po.requested_by] || po.requested_by;
+    const btns = [];
+    if (po.status === "draft") btns.push(el("button", {class: "b", onclick: () => act(po, "submit")}, "Submit"));
+    if (po.status === "submitted") {
+      btns.push(el("button", {class: "b p", onclick: () => act(po, "approve")}, "Approve"));
+      btns.push(el("button", {class: "b", onclick: () => act(po, "reject")}, "Reject"));
+    }
+    const appr = po.approvals.map(a => S.users[a.by] || a.by).join(", ");
+    tb.append(el("tr", {},
+      el("td", {class: "mono"}, po.id), el("td", {}, po.vendor), el("td", {}, po.department), el("td", {}, name),
+      el("td", {class: "num"}, money(po.total)),
+      el("td", {}, el("span", {class: "st " + po.status, title: appr ? "Approved by " + appr : ""}, po.status)),
+      el("td", {}, el("div", {class: "acts"}, btns))));
+  }
+}
+
+function drawSide() {
+  const me = S.me;
+  $("#scope").textContent = `You can see ${S.visible_orders} of ${S.all_orders} orders: ` + (
+    me.role === "finance" ? "finance sees everything." :
+    me.role === "manager" ? `managers see their departments (${me.manages.join(", ")}).` :
+    "requesters see only the orders they raised.");
+  const tips = {
+    requester: "Try: create a draft and submit it. Then switch person to Maya to approve it. You can also try ordering for Marketing.",
+    manager: me.username === "omar" ? "Try: approve the $9,500 video. Marketing's budget can't cover it, so the server refuses with 422. Fran (finance) can approve it."
+             : "Try: approve the $14,500 server rack. Above $10,000 only finance may approve, so the server refuses with 403. Then take accounting down and approve something.",
+    finance: "Try: approve the orders managers can't. Finance may approve above $10,000 and over budget, but never their own order.",
+  };
+  $("#tip").textContent = tips[me.role];
+
+  const bd = $("#budgets"); bd.replaceChildren();
+  for (const b of S.budgets) {
+    const pct = Math.min(100, 100 * Number(b.committed) / Number(b.amount));
+    bd.append(el("div", {class: "bud"},
+      el("div", {class: "h"}, el("b", {}, b.department), el("span", {}, money(b.committed) + " of " + money(b.amount) + " · " + money(b.remaining) + " left")),
+      el("div", {class: "track", role: "img", "aria-label": `${b.department}: ${Math.round(pct)} percent committed`}, el("i", {class: pct > 80 ? "hot" : "", style: `width:${pct}%`}))));
+  }
+
+  const sw = $("#switch"); sw.classList.toggle("down", S.accounting_down);
+  $("#switch-t").replaceChildren(el("b", {}, S.accounting_down ? "Accounting API is DOWN" : "Accounting API is up"),
+    S.accounting_down ? "Approvals still succeed; events wait and retry with backoff." : "Events sync within about 10 seconds.");
+  $("#toggle").textContent = S.accounting_down ? "Bring it back up" : "Take it down";
+
+  const ob = $("#outbox"); ob.replaceChildren();
+  if (!S.outbox.length) ob.append(el("div", {class: "empty"}, "No events yet. Approve an order."));
+  for (const e of S.outbox) {
+    const label = e.status === "retrying" ? `retrying · attempt ${e.attempts}` + (e.next_in != null ? ` · next in ${e.next_in}s` : "") : e.status;
+    ob.append(el("div", {class: "ev"},
+      el("code", {}, e.topic), el("span", {}, "PO " + e.po + " · ", el("code", {title: "Idempotency key sent to accounting"}, e.idempotency_key)),
+      el("b", {class: "es " + e.status}, label),
+      e.last_error && e.status !== "sent" ? el("div", {class: "e"}, e.last_error) : null));
+  }
+
+  const au = $("#audit"); au.replaceChildren();
+  for (const a of S.audit) {
+    au.append(el("div", {class: "au"}, el("b", {}, a.who), " ", a.action, " ", el("span", {class: "mono"}, a.object),
+      el("div", {class: "w"}, ago(a.at) + (a.after && a.after.reason ? " · “" + a.after.reason + "”" : ""))));
+  }
+}
+
+function fillForm() {
+  if (fillForm.done) return; fillForm.done = true;
+  const dept = $("#f-dept"), ven = $("#f-vendor");
+  for (const d of S.departments) dept.append(el("option", {value: d.id}, d.name));
+  if (S.me.department_id) dept.value = S.me.department_id;
+  for (const v of S.vendors) ven.append(el("option", {value: v.id}, v.name));
+  ven.addEventListener("change", () => { lines = []; drawLines(); fillItems(); });
+  fillItems();
+}
+function vendor() { return S.vendors.find(v => String(v.id) === $("#f-vendor").value); }
+function fillItems() {
+  const it = $("#f-item"); it.replaceChildren();
+  for (const i of vendor().items) it.append(el("option", {value: i.sku}, `${i.name} · ${money(i.unit_price)}`));
+}
+function drawLines() {
+  const box = $("#lines"); box.replaceChildren();
+  let total = 0;
+  lines.forEach((l, n) => {
+    total += l.quantity * Number(l.unit_price);
+    box.append(el("div", {class: "line"}, el("span", {}, l.description), el("span", {class: "mono"}, "× " + l.quantity),
+      el("span", {class: "mono"}, money(l.quantity * Number(l.unit_price))),
+      el("button", {class: "x", "aria-label": "Remove line", onclick: () => { lines.splice(n, 1); drawLines(); }}, "×")));
+  });
+  if (!lines.length) box.append(el("div", {class: "note"}, "No lines yet."));
+  $("#f-total").textContent = money(total);
+}
+$("#add").addEventListener("click", () => {
+  const item = vendor().items.find(i => i.sku === $("#f-item").value);
+  const q = Math.max(1, parseInt($("#f-qty").value, 10) || 1);
+  lines.push({sku: item.sku, description: item.name, quantity: q, unit_price: item.unit_price}); drawLines();
+});
+$("#create").addEventListener("click", async () => {
+  const body = {department: Number($("#f-dept").value), vendor: Number($("#f-vendor").value), currency: "USD", lines};
+  const res = await api("POST", "/api/v1/purchase-orders/", body);
+  report(res, res.ok ? `Draft PO ${res.data.id} created for ${money(res.data.total)}. Submit it from the list.` : "");
+  if (res.ok) { lines = []; drawLines(); }
+  refresh();
+});
+$("#toggle").addEventListener("click", async () => {
+  const fd = new URLSearchParams({down: S.accounting_down ? "0" : "1"});
+  const r = await fetch("/demo/accounting/", {method: "POST", body: fd, credentials: "same-origin", headers: {"X-CSRFToken": csrf()}});
+  if (r.ok) toast([el("b", {}, "Accounting "), (await r.json()).accounting_down ? "is down. Approve something and watch the outbox retry." : "is back. Waiting events will sync on the next relay run."], true);
+  refresh();
+});
+
+let busy = false;
+async function refresh() {
+  if (busy) return; busy = true;
+  try {
+    const [st, list] = await Promise.all([fetch("/demo/state/", {credentials: "same-origin"}), api("GET", "/api/v1/purchase-orders/?page_size=50")]);
+    if (st.status === 401) { location.href = "/"; return; }
+    S = await st.json();
+    orders = list.ok ? list.data.results : [];
+    fillForm(); drawOrders(); drawSide();
+  } catch (e) { /* transient: try again on the next tick */ }
+  finally { busy = false; }
+}
+drawLines(); refresh(); setInterval(refresh, 3000);
+</script>
+{% endif %}
+</body>
+</html>

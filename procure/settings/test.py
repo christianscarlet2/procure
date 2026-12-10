@@ -14,3 +14,6 @@ CELERY_TASK_EAGER_PROPAGATES = True
 
 ACCOUNTING_CLIENT = "integrations.accounting.FakeAccountingClient"
 ACCOUNTING_WEBHOOK_SECRET = b"test-webhook-secret"
+
+# The public demo app (procure.settings.demo) is installed so its tests run; its URLs are not mounted.
+INSTALLED_APPS = [*INSTALLED_APPS, "demo"]  # noqa: F405

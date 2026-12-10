@@ -15,6 +15,7 @@ COPY integrations ./integrations
 COPY audit ./audit
 COPY api_tokens ./api_tokens
 COPY reporting ./reporting
+COPY demo ./demo
 RUN pip install .
 
 FROM python:3.12-slim AS runtime

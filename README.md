@@ -4,9 +4,11 @@
 
 The AI produced the plans, code, tests and infrastructure. A human made every architecture decision: **15 gates, 9 of which overrode the AI's first recommendation**, each recorded as an ADR in [`docs/aidlc/decisions/`](docs/aidlc/decisions/README.md).
 
-[![CI](https://github.com/christianscarlet2/procure/actions/workflows/ci.yml/badge.svg)](https://github.com/christianscarlet2/procure/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.10%2B-1f1f1f) ![Django](https://img.shields.io/badge/django-5.1-1f1f1f) ![PostgreSQL](https://img.shields.io/badge/postgresql-16-1f1f1f) ![Tests](https://img.shields.io/badge/tests-106%20passing-1f6f4a) ![AI-DLC](https://img.shields.io/badge/process-AI--DLC-c8371e) ![License](https://img.shields.io/badge/license-MIT-1f1f1f)
+[![CI](https://github.com/christianscarlet2/procure/actions/workflows/ci.yml/badge.svg)](https://github.com/christianscarlet2/procure/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.10%2B-1f1f1f) ![Django](https://img.shields.io/badge/django-5.1-1f1f1f) ![PostgreSQL](https://img.shields.io/badge/postgresql-16-1f1f1f) ![Tests](https://img.shields.io/badge/tests-113%20passing-1f6f4a) ![AI-DLC](https://img.shields.io/badge/process-AI--DLC-c8371e) ![License](https://img.shields.io/badge/license-MIT-1f1f1f)
 
-> **Demonstration project.** Procure was built to show how a backend engagement runs under AI-DLC. The code, migrations, 106 tests, CI workflow, Docker image and Terraform are real and runnable. It has **not** been deployed: the Operations phase is the designed release procedure, SLOs and a worked staging-incident scenario, the 12-day schedule is the plan it was built to, and latency figures are design targets.
+> **Try it live: [procure.scarletbeast.com](https://procure.scarletbeast.com).** Sign in as a requester, manager or finance, create and approve orders through the real API, and take the accounting system down to watch the outbox retry.
+>
+> **Demonstration project.** Procure was built to show how a backend engagement runs under AI-DLC. The code, migrations, 113 tests, CI workflow, Docker image and Terraform are real and runnable. The live site is a **public demo**, not a production deployment: one server running this repository's Docker image under Docker Compose, with fictional data that resets every 3 hours, a role picker instead of company SSO, and a simulated accounting system ([details](#live-demo)). The AWS production design has **not** been applied: the Operations phase is the designed release procedure, SLOs and a worked staging-incident scenario, the 12-day schedule is the plan it was built to, and latency figures are design targets.
 
 ---
 
@@ -23,6 +25,7 @@ The AI produced the plans, code, tests and infrastructure. A human made every ar
 - [Testing](#testing)
 - [Quality gates and CI](#quality-gates-and-ci)
 - [Deployment](#deployment)
+- [Live demo](#live-demo)
 - [Operations](#operations)
 - [How it was built: AI-DLC](#how-it-was-built-ai-dlc)
 - [Working on this repo with an AI agent](#working-on-this-repo-with-an-ai-agent)
@@ -266,6 +269,7 @@ make test                       # everything, on PostgreSQL
 | [`test_api.py`](tests/test_api.py) | 10 | REST contract: status codes, errors, pagination, idempotency |
 | [`test_catalog_cache.py`](tests/test_catalog_cache.py) | 5 | Versioned cache keys survive bulk imports |
 | [`test_concurrency.py`](tests/test_concurrency.py) | 2 | Simultaneous approvals and budget races on real PostgreSQL row locks |
+| [`test_demo.py`](tests/test_demo.py) | 7 | The public demo: role sign-in, scoped API, state feed, outage and recovery, repeatable seed |
 | [`test_graphql.py`](tests/test_graphql.py) | 7 | Read-only schema, depth limit, scoping |
 | [`test_inventory.py`](tests/test_inventory.py) | 5 | Receipts, over-receipt guard, append-only ledger |
 | [`test_outbox.py`](tests/test_outbox.py) | 7 | Relay delivery, idempotency keys, backoff, rate limits, SKIP LOCKED |
@@ -274,7 +278,7 @@ make test                       # everything, on PostgreSQL
 | [`test_transitions.py`](tests/test_transitions.py) | 17 | Allowed and forbidden state transitions, revisions, budget rules |
 | [`test_visibility.py`](tests/test_visibility.py) | 36 | Per-role matrix: exactly which rows each role sees |
 | [`test_webhooks.py`](tests/test_webhooks.py) | 6 | HMAC reject and accept, replay is a no-op, async processing |
-| **Total** | **106** | |
+| **Total** | **113** | |
 
 Tests run against **real PostgreSQL and Redis**, because the bugs that matter here (races, locks, constraint violations) do not reproduce on SQLite.
 
@@ -305,6 +309,23 @@ Release procedure ([ADR-013](docs/aidlc/decisions/ADR-013-migrations-run-as-a-se
 3. Deploy; the ECS deployment circuit breaker rolls back automatically on failed health checks.
 4. Contracting changes (drops, `NOT NULL` tightening) ship one release later.
 5. Large-table indexes are built `CONCURRENTLY`.
+
+---
+
+## Live demo
+
+**[procure.scarletbeast.com](https://procure.scarletbeast.com)** runs this repository with `DJANGO_SETTINGS_MODULE=procure.settings.demo`: the production settings (`DEBUG` off, secure cookies, HSTS, SSL redirect) plus the [`demo`](demo/) app. Nothing in the application's own code paths changes. What the demo adds, and why:
+
+| Demo setting | Instead of | Why |
+|---|---|---|
+| Role picker on the landing page ([`demo/views.py`](demo/views.py)) | Company SSO over OIDC | There is no company identity provider to sign in to |
+| [`DemoAccountingClient`](demo/accounting.py): the fake client plus an outage switch visitors control | A real accounting API | Lets visitors watch the outbox hold events, back off and recover ([ADR-008](docs/aidlc/decisions/ADR-008-transactional-outbox-for-the-accounting-sync.md)) |
+| A console page that calls the REST API from the browser, plus a read-only state feed (budgets, outbox, audit) | No UI (Procure is an API) | Makes each rule visible: 403, 409 and 422 responses are shown as they come back |
+| DRF browsable API and GraphiQL turned on | JSON only | So the API can be explored in a browser |
+| Per-client rate limit (120 requests a minute) | None | Demo visitors share a few accounts |
+| `manage.py seed_demo` every 3 hours | Real data | Wipes and reloads a fictional company, through the real services so budgets, outbox and audit agree |
+
+Hosting: one server running the image from this repo's [`Dockerfile`](Dockerfile) as `web` (gunicorn), `worker` and `beat`, with PostgreSQL 16 and Redis 7 containers, behind Apache with a Let's Encrypt certificate. It is a demo host, not the ECS design above. Run the same thing locally with `DJANGO_SETTINGS_MODULE=procure.settings.demo` and `python manage.py seed_demo`; [`tests/test_demo.py`](tests/test_demo.py) covers it.
 
 ---
 
@@ -342,7 +363,7 @@ flowchart LR
 |---|---|---|
 | Inception, Day 1-2 | Intent → stories, 23 questions, 6 units, risk register | [inception/](docs/aidlc/inception/) |
 | Construction, Day 3-9 | Per unit: domain model → logical design → code → tests, in 9 bolts | [construction/](docs/aidlc/construction/) |
-| Operations, Day 10-12 | Terraform for ECS, release procedure, SLOs, and a staging incident scenario turned into CI guardrails (not deployed) | [operations/](docs/aidlc/operations/) |
+| Operations, Day 10-12 | Terraform for ECS, release procedure, SLOs, and a staging incident scenario turned into CI guardrails (the AWS design is not applied; a single-server [live demo](#live-demo) runs) | [operations/](docs/aidlc/operations/) |
 
 Every human gate is in [`docs/aidlc/audit.md`](docs/aidlc/audit.md). The bolt log records what human review caught in the AI's code each time, from a plain-text token in the first draft to a `==` signature comparison.
 
@@ -395,6 +416,7 @@ Template and process for new decisions: [decisions/README.md](docs/aidlc/decisio
 procure/
 ├── api_tokens/    hashed scoped tokens, DRF auth + permission
 ├── audit/         append-only audit log
+├── demo/          the public demo: role picker, console, outage switch, seed
 ├── docs/          AI-DLC context: inception, construction, operations, ADRs
 ├── infra/         Terraform: ECS, RDS, ElastiCache
 ├── integrations/  outbox, accounting client, relay, webhooks

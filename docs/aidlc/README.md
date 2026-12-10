@@ -16,4 +16,4 @@ This folder is the persistent context for Procure under the [AI-Driven Developme
 
 1. **Inception (Day 1-2):** the AI turned one sentence of intent into stories, 23 questions, six units of work and a risk register. Mob Elaboration with the product owner answered and pruned them.
 2. **Construction (Day 3-9):** each unit went domain model → logical design → code → tests in bolts of 5-10 hours. Mob Construction gates chose between the AI's options.
-3. **Operations (Day 10-12):** Terraform for ECS, the release procedure, SLOs, and a staging incident scenario turned into permanent CI guardrails. Procure has not been deployed.
+3. **Operations (Day 10-12):** Terraform for ECS, the release procedure, SLOs, and a staging incident scenario turned into permanent CI guardrails. The AWS design has not been applied; a single-server public demo runs at https://procure.scarletbeast.com.

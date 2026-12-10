@@ -4,7 +4,7 @@
 |---|---|
 | Inception | Complete (Day 1-2) |
 | Construction | Complete: U1-U6, bolts B1-B9 |
-| Operations | Designed: Terraform validated, runbooks and SLOs written, incident scenario reviewed (B10-B11). Not deployed. |
+| Operations | Designed: Terraform validated, runbooks and SLOs written, incident scenario reviewed (B10-B11). AWS design not applied; a single-server public demo runs at procure.scarletbeast.com. |
 
 ## Units
 

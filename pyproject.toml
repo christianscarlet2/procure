@@ -31,7 +31,10 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["procure*", "org*", "vendors*", "purchasing*", "inventory*", "integrations*", "audit*",
-           "api_tokens*", "reporting*"]
+           "api_tokens*", "reporting*", "demo*"]
+
+[tool.setuptools.package-data]
+demo = ["templates/demo/*.html"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "procure.settings.test"
