@@ -1,0 +1,53 @@
+# Local stack. `make up` starts only postgres + redis (enough for tests);
+# `docker compose up` runs everything. migrate is a one-off step before web starts (D13).
+x-app: &app
+  build: .
+  image: procure:dev
+  env_file: .env.example
+  environment:
+    DATABASE_URL: postgres://procure:procure@postgres:5432/procure
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_started }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: procure
+      POSTGRES_PASSWORD: procure
+      POSTGRES_DB: procure
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U procure"]
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:56379:6379"]
+
+  migrate:
+    <<: *app
+    command: ["python", "manage.py", "migrate", "--noinput"]
+
+  web:
+    <<: *app
+    command: ["gunicorn", "procure.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3"]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_started }
+
+  worker:
+    <<: *app
+    command: ["celery", "-A", "procure", "worker", "--loglevel", "info"]
+
+  beat:
+    <<: *app
+    command: ["celery", "-A", "procure", "beat", "--loglevel", "info"]
+
+volumes:
+  pgdata:

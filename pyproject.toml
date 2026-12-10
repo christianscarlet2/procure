@@ -1,0 +1,108 @@
+[project]
+name = "procure"
+version = "0.1.0"
+description = "Internal procurement platform: purchase orders, approvals against budget, accounting sync, receiving."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "Django==5.1.15",
+    "djangorestframework==3.17.2",
+    "strawberry-graphql==0.334.4",
+    "strawberry-graphql-django==0.82.1",
+    "celery==5.7.0",
+    "redis==8.1.0",
+    "psycopg[binary]==3.3.10",
+    "mozilla-django-oidc==5.0.2",
+    "gunicorn==23.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-django==4.14.0",
+    "factory_boy==3.3.3",
+    "ruff==0.17.7",
+    "import-linter==2.15",
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["procure*", "org*", "vendors*", "purchasing*", "inventory*", "integrations*", "audit*",
+           "api_tokens*", "reporting*"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "procure.settings.test"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "postgres_only: needs real PostgreSQL row locking; skipped on other databases",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = [".venv", "*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "SIM"]
+ignore = ["S101", "DJ008"]  # assert is how pytest works; __str__ on every model is noise
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "S311"]
+"purchasing/models.py" = ["E702"]  # the Status enum reads as a table, one row per line
+
+# ---------------------------------------------------------------------------
+# D1: modular monolith. Apps talk to each other through services/selectors,
+# never by importing another app's models. CI fails on a violation.
+# ---------------------------------------------------------------------------
+[tool.importlinter]
+root_packages = ["procure", "org", "vendors", "purchasing", "inventory", "integrations", "audit",
+                 "api_tokens", "reporting"]
+exclude_type_checking_imports = true
+
+[[tool.importlinter.contracts]]
+name = "purchasing does not import other apps' models"
+type = "forbidden"
+source_modules = ["purchasing"]
+forbidden_modules = ["org.models", "vendors.models", "inventory.models", "integrations.models",
+                     "audit.models", "api_tokens.models"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "inventory does not import other apps' models"
+type = "forbidden"
+source_modules = ["inventory"]
+forbidden_modules = ["org.models", "vendors.models", "purchasing.models", "integrations.models",
+                     "audit.models", "api_tokens.models"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "integrations does not import other apps' models"
+type = "forbidden"
+source_modules = ["integrations"]
+forbidden_modules = ["org.models", "vendors.models", "purchasing.models", "inventory.models",
+                     "audit.models", "api_tokens.models"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "vendors does not import other apps' models"
+type = "forbidden"
+source_modules = ["vendors"]
+forbidden_modules = ["org.models", "purchasing.models", "inventory.models", "integrations.models",
+                     "audit.models", "api_tokens.models"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "org, audit and api_tokens are leaf apps"
+type = "forbidden"
+source_modules = ["org", "audit", "api_tokens"]
+forbidden_modules = ["vendors", "purchasing", "inventory", "integrations", "reporting"]
+
+[[tool.importlinter.contracts]]
+name = "Nothing imports the reporting read side"
+type = "forbidden"
+source_modules = ["org", "vendors", "purchasing", "inventory", "integrations", "audit", "api_tokens"]
+forbidden_modules = ["reporting"]
