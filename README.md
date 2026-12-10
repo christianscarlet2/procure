@@ -223,7 +223,7 @@ sequenceDiagram
   participant C as Celery relay
   participant A as Accounting API
   M->>W: POST /approve
-  W->>DB: BEGIN; lock PO; check budget; status=approved; INSERT outbox; COMMIT
+  W->>DB: BEGIN, lock PO, check budget, set approved, INSERT outbox, COMMIT
   W-->>M: 200 approved
   loop every few seconds
     C->>DB: SELECT ... FOR UPDATE SKIP LOCKED
