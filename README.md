@@ -4,7 +4,7 @@
 
 The AI produced the plans, code, tests and infrastructure. A human made every architecture decision: **15 gates, 9 of which overrode the AI's first recommendation**, each recorded as an ADR in [`docs/aidlc/decisions/`](docs/aidlc/decisions/README.md).
 
-![Python](https://img.shields.io/badge/python-3.10%2B-1f1f1f) ![Django](https://img.shields.io/badge/django-5.1-1f1f1f) ![PostgreSQL](https://img.shields.io/badge/postgresql-16-1f1f1f) ![Tests](https://img.shields.io/badge/tests-106%20passing-1f6f4a) ![AI-DLC](https://img.shields.io/badge/process-AI--DLC-c8371e) ![License](https://img.shields.io/badge/license-MIT-1f1f1f)
+[![CI](https://github.com/christianscarlet2/procure/actions/workflows/ci.yml/badge.svg)](https://github.com/christianscarlet2/procure/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.10%2B-1f1f1f) ![Django](https://img.shields.io/badge/django-5.1-1f1f1f) ![PostgreSQL](https://img.shields.io/badge/postgresql-16-1f1f1f) ![Tests](https://img.shields.io/badge/tests-106%20passing-1f6f4a) ![AI-DLC](https://img.shields.io/badge/process-AI--DLC-c8371e) ![License](https://img.shields.io/badge/license-MIT-1f1f1f)
 
 > **Demonstration project.** Procure was built to show how a backend engagement runs under AI-DLC. The code, migrations, 106 tests, CI workflow, Docker image and Terraform are real and runnable. It has **not** been deployed: the Operations phase is the designed release procedure, SLOs and a worked staging-incident scenario, the 12-day schedule is the plan it was built to, and latency figures are design targets.
 
@@ -52,7 +52,7 @@ Three audiences use it:
 **Requirements:** Python 3.10+, Docker (for PostgreSQL 16 and Redis), GNU Make.
 
 ```bash
-git clone <this repo> procure && cd procure
+git clone https://github.com/christianscarlet2/procure.git && cd procure
 make venv      # .venv with Django, DRF, Celery, test tools
 make up        # PostgreSQL 16 on :55432, Redis on :56379 (docker compose)
 make migrate
